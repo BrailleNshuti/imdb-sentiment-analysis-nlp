@@ -16,9 +16,11 @@ python -m unittest discover -s tests -v
 ```
 
 The tests cover deterministic stratified split/row identity, subset isolation,
-validation-only token exclusion from the vocabulary, negation handling, known
+validation-only token exclusion from the vocabulary, negation-cue preservation
+(including `without`), strict transformer output labels, known
 metric values, and notebook structure/compilation. Synthetic tests are not
-evidence of IMDb model performance.
+evidence of IMDb model performance. Preserving individual negation cues does not
+prove that unigram TF-IDF captures negation scope or word order.
 
 ## Full experiment (not run as part of this release)
 
