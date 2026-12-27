@@ -23,15 +23,29 @@ Thumbs.db
 # ===== Logs =====
 *.log
 
-# ===== Data files (optional - uncomment if needed) =====
-# *.csv
-# *.xlsx
-# *.json
+# ===== Downloaded data and generated outputs =====
+*.csv
+*.xlsx
+*.json
 
-# ===== Model files (optional - ML projects) =====
-# *.pkl
-# *.h5
-# *.model
+# ===== Generated model artifacts =====
+*.pkl
+*.h5
+*.model
+
+*.tsv
+*.parquet
+*.jsonl
+*.zip
+*.pt
+*.pth
+*.safetensors
+*.keras
+*.onnx
+data/
+outputs/
+models/
+checkpoints/
 
 # ===== Git folder (VERY IMPORTANT for your error) =====
 **/.git/
