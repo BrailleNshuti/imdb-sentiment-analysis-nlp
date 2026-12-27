@@ -59,6 +59,25 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(preprocess("without joy"), "without joy")
         self.assertNotEqual(preprocess("without joy"), preprocess("with joy"))
 
+    def test_preserve_negation_and_meaningful_sentiment_words(self):
+        for cue in ["nothing", "nobody", "none", "neither", "noone", "nowhere"]:
+            with self.subTest(cue=cue):
+                self.assertIn(cue, preprocess(f"{cue} enjoyed the film").split())
+        self.assertEqual(preprocess("empty sincere serious cry"), "empty sincere serious cry")
+        self.assertEqual(preprocess("a x and the great film"), "great film")
+
+    def test_angle_brackets_not_html_preserve_the_words_between(self):
+        self.assertEqual(preprocess("Great<br /><br />film"), "great film")
+        result = preprocess("I <3 this wonderful film, a joy to watch -> see it")
+        self.assertTrue({"wonderful", "film", "joy", "watch"}.issubset(result.split()))
+        self.assertIn("dreadful mess", preprocess("Rated it < 5 stars, a dreadful mess, my friend gave > 8"))
+
+    def test_undefined_positive_metrics_are_zero(self):
+        self.assertEqual(metrics([0, 0], [0, 0]), {
+            "accuracy": 1.0, "precision_positive": 0.0,
+            "recall_positive": 0.0, "f1_positive": 0.0,
+        })
+
     def test_transformer_labels_are_explicit_and_unknown_rejected(self):
         np.testing.assert_array_equal(binary_transformer_labels([
             {"label": "NEGATIVE"}, {"label": "POSITIVE"},
