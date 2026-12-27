@@ -16,9 +16,12 @@ python -m unittest discover -s tests -v
 ```
 
 The tests cover deterministic stratified split/row identity, subset isolation,
-validation-only token exclusion from the vocabulary, negation handling, known
+validation-only token exclusion from the vocabulary, negation-cue preservation
+(including `without`, `nothing`, and `nobody`), ordinary non-markup angle
+brackets, strict transformer output labels, known
 metric values, and notebook structure/compilation. Synthetic tests are not
-evidence of IMDb model performance.
+evidence of IMDb model performance. Preserving individual negation cues does not
+prove that unigram TF-IDF captures negation scope or word order.
 
 ## Full experiment (not run as part of this release)
 
@@ -32,7 +35,10 @@ reproducibility claim.
 
 1. Split the official IMDb training partition 90/10, stratified by label, before
    TF-IDF fitting. Record class counts and original row indices. Official split
-   prefixes distinguish identities, not duplicate text.
+   prefixes distinguish identities, not duplicate text. Normalized-content overlap has not been measured.
+   Before a fresh benchmark, define how duplicate or conflicting rows will be
+   treated, audit cross-split content fingerprints and preserve training-only
+   vocabulary fitting.
 2. Fit each training-only subset (1,000 / 10,000 / full training partition) and
    compare classical learning curves on validation data. No test tuning.
 3. Fit the full-training feed-forward network with explicit transformed
@@ -69,6 +75,11 @@ operation. A full reviewed rerun with exact dependency versions, split
 assertions, generated metrics and hardware metadata is a release gate for
 performance claims. No production service or general sentiment reliability
 claim is made.
+
+The tokenizer supports common ASCII and right-curly apostrophe negations;
+other Unicode spellings and general word-order understanding are not supported.
+Keep downloaded data, trained weights and generated artifacts out of Git; ignore
+rules are a staging safeguard, not a rights/privacy review.
 
 ## Repository provenance
 

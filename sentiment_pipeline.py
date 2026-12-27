@@ -11,12 +11,16 @@ DATASET_ID = "stanfordnlp/imdb"
 DATASET_REVISION = "e6281661ce1c48d982bc483cf8a173c1bbeb5d31"
 MODEL_ID = "distilbert/distilbert-base-uncased-finetuned-sst-2-english"
 MODEL_REVISION = "714eb0fa89d2f80546fda750413ed43d93601a13"
-STOP_WORDS = ENGLISH_STOP_WORDS - {"not", "no", "nor", "never"}
+# Preserve explicit negation and selected meaningful sentiment tokens.
+STOP_WORDS = ENGLISH_STOP_WORDS - {
+    "not", "no", "nor", "never", "without", "nothing", "nobody", "none",
+    "neither", "noone", "nowhere", "empty", "sincere", "serious", "cry",
+}
 
 
 def preprocess(text):
     """Normalize common negated contractions before tokenization and stop words."""
-    text = re.sub(r"<[^>]*>", " ", text.lower().replace("\u2019", "'"))
+    text = re.sub(r"</?[a-z][a-z0-9:-]*(?:\s+[^<>]*?)?\s*/?>", " ", text.lower().replace("\u2019", "'"))
     for contraction, expanded in {
         "can't": "can not", "won't": "will not", "shan't": "shall not",
         "cannot": "can not",
@@ -67,3 +71,15 @@ def metrics(y_true, y_pred):
         "recall_positive": float(recall_score(y_true, y_pred, pos_label=1, zero_division=0)),
         "f1_positive": float(f1_score(y_true, y_pred, pos_label=1, zero_division=0)),
     }
+
+
+def binary_transformer_labels(outputs):
+    """Convert explicit sentiment labels; reject unknown labels rather than count as negative."""
+    mapping = {"NEGATIVE": 0, "POSITIVE": 1}
+    result = []
+    for value in outputs:
+        label = value.get("label") if isinstance(value, dict) else None
+        if not isinstance(label, str) or label not in mapping:
+            raise ValueError("Transformer output must have a POSITIVE or NEGATIVE label.")
+        result.append(mapping[label])
+    return np.asarray(result, dtype=int)
