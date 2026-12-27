@@ -11,12 +11,16 @@ DATASET_ID = "stanfordnlp/imdb"
 DATASET_REVISION = "e6281661ce1c48d982bc483cf8a173c1bbeb5d31"
 MODEL_ID = "distilbert/distilbert-base-uncased-finetuned-sst-2-english"
 MODEL_REVISION = "714eb0fa89d2f80546fda750413ed43d93601a13"
-STOP_WORDS = ENGLISH_STOP_WORDS - {"not", "no", "nor", "never", "without"}
+# Preserve explicit negation and selected meaningful sentiment tokens.
+STOP_WORDS = ENGLISH_STOP_WORDS - {
+    "not", "no", "nor", "never", "without", "nothing", "nobody", "none",
+    "neither", "noone", "nowhere", "empty", "sincere", "serious", "cry",
+}
 
 
 def preprocess(text):
     """Normalize common negated contractions before tokenization and stop words."""
-    text = re.sub(r"<[^>]*>", " ", text.lower().replace("\u2019", "'"))
+    text = re.sub(r"</?[a-z][a-z0-9:-]*(?:\s+[^<>]*?)?\s*/?>", " ", text.lower().replace("\u2019", "'"))
     for contraction, expanded in {
         "can't": "can not", "won't": "will not", "shan't": "shall not",
         "cannot": "can not",
