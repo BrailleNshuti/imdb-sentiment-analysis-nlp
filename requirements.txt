@@ -1,0 +1,12 @@
+# Core preprocessing and test dependencies verified on Python 3.12.
+-r requirements-smoke.txt
+# Full notebook dependencies: lower bounds only, not a verified lockfile.
+pandas>=2.0
+matplotlib>=3.7
+seaborn>=0.12
+tensorflow>=2.16
+transformers>=4.40
+torch>=2.2
+datasets>=2.18
+wordcloud>=1.9
+jupyter>=1.0
